@@ -1,0 +1,3 @@
+- insert:
+    - id: prompt-dock
+      name: 'dsh-prompt-dock'

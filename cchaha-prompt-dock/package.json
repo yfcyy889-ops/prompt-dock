@@ -1,0 +1,22 @@
+{
+  "name": "cchaha-prompt-dock",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-modification Prompt Dock extension for cc-haha (M1 Peeking Tabs + Codex Ghost Text + D1 Adaptive Tactile Dock, sharing ~/.prompt-dock).",
+  "bin": {
+    "cchaha-prompt-dock": "./bin/cchaha-prompt-dock.mjs"
+  },
+  "exports": {
+    ".": "./lib/bridge.mjs",
+    "./cdp-pipe": "./lib/cdp-pipe.mjs",
+    "./locate": "./lib/locate.mjs"
+  },
+  "scripts": {
+    "start": "node ./bin/cchaha-prompt-dock.mjs",
+    "test": "node --test ./tests/test_cchaha_prompt_dock.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

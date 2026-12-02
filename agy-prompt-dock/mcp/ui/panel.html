@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>快捷续行 · Prompt Dock</title>
+<style>
+:root {
+  --bg: var(--color-background-primary, #f7f8fa);
+  --surface: var(--color-background-secondary, #ffffff);
+  --surface-sub: var(--color-background-tertiary, #eff2f6);
+  --ink: var(--color-text-primary, #141820);
+  --muted: var(--color-text-secondary, #5a6373);
+  --subtle: var(--color-text-tertiary, #8c95a4);
+  --border: var(--color-border-primary, rgba(15, 23, 42, 0.1));
+  --accent: #4176e6;
+  --accent-soft: rgba(65, 118, 230, 0.11);
+  --ink1: #4176e6;
+  --ink2: #2f9e85;
+  --ink3: #6c6ce5;
+  --ink4: #d48c3e;
+  --ok: #059669;
+  --ok-soft: rgba(16, 185, 129, 0.13);
+  --err: #dc2626;
+  --err-soft: rgba(239, 68, 68, 0.12);
+}
+:root[data-theme="dark"] {
+  --bg: var(--color-background-primary, #151619);
+  --surface: var(--color-background-secondary, #212328);
+  --surface-sub: var(--color-background-tertiary, #2c2f36);
+  --ink: var(--color-text-primary, #f0f2f7);
+  --muted: var(--color-text-secondary, #a2aab8);
+  --subtle: var(--color-text-tertiary, #77808f);
+  --border: var(--color-border-primary, rgba(255, 255, 255, 0.1));
+  --accent: #7aaaff;
+  --accent-soft: rgba(122, 170, 255, 0.15);
+  --ink1: #7aaaff;
+  --ink2: #58c7ac;
+  --ink3: #9999f7;
+  --ink4: #e4a965;
+  --ok: #34d399;
+  --err: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 14px 14px 28px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand-dot {
+  width: 26px; height: 26px; border-radius: 9px;
+  background: var(--accent-soft); color: var(--accent);
+  display: grid; place-items: center; font-size: 13px; font-weight: 700;
+}
+.brand h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.head-actions { display: flex; align-items: center; gap: 6px; }
+.pill-btn {
+  height: 28px; padding: 0 11px; border-radius: 999px; cursor: pointer;
+  border: 0.5px solid var(--border); background: var(--surface); color: var(--muted);
+  font: 500 12px/1 inherit; display: inline-flex; align-items: center; gap: 5px;
+  transition: all 140ms ease;
+}
+.pill-btn:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.pill-btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+.pill-btn.primary:hover { filter: brightness(1.06); color: #fff; }
+.toast {
+  padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 500;
+  background: var(--ok-soft); color: var(--ok);
+}
+.toast.err { background: var(--err-soft); color: var(--err); }
+.card {
+  background: var(--surface); border: 0.5px solid var(--border); border-radius: 18px;
+  padding: 13px 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sec-title { font-size: 12.5px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.m1-list { display: flex; flex-direction: column; gap: 7px; }
+.m1-item {
+  position: relative; text-align: left; width: 100%;
+  padding: 10px 12px 10px 16px; border-radius: 13px; cursor: pointer;
+  border: 0.5px solid var(--border); background: var(--surface-sub); color: var(--ink);
+  display: flex; flex-direction: column; gap: 3px;
+  transition: transform 180ms cubic-bezier(0.34, 1.5, 0.64, 1), background 140ms ease, border-color 140ms ease;
+}
+.m1-item::before {
+  content: ''; position: absolute; left: 6px; top: 10px; bottom: 10px; width: 3px;
+  border-radius: 999px; background: var(--dot, var(--ink1)); opacity: 0.55; transition: opacity 140ms ease;
+}
+.m1-item:hover {
+  transform: translateY(-1.5px); background: var(--surface);
+  border-color: color-mix(in srgb, var(--dot, var(--accent)) 45%, transparent);
+}
+.m1-item:hover::before { opacity: 1; }
+.m1-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.m1-title { font-size: 13px; font-weight: 600; }
+.m1-prompt { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m1-acts { display: inline-flex; gap: 4px; flex: none; }
+.mini-tag {
+  font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 0.5px solid var(--border);
+  background: var(--surface); color: var(--muted); cursor: pointer;
+}
+.mini-tag:hover { color: var(--accent); border-color: var(--accent); }
+.d1-wall { display: flex; flex-wrap: wrap; gap: 6px; }
+.d1-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 29px; padding: 0 11px;
+  border-radius: 999px; border: 0.5px solid var(--border); background: var(--surface-sub);
+  color: var(--ink); font: 500 12px/1 inherit; cursor: pointer;
+  transition: all 170ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+.d1-chip:hover {
+  background: var(--surface); transform: translateY(-1.5px);
+  border-color: color-mix(in srgb, var(--dot, var(--accent)) 45%, transparent);
+}
+.d1-chip.editing { background: var(--accent); color: #fff; border-color: transparent; }
+.d1-dot { width: 4.5px; height: 4.5px; border-radius: 999px; background: var(--dot, var(--ink1)); opacity: 0.65; }
+.form-box {
+  display: flex; flex-direction: column; gap: 7px; padding: 10px; border-radius: 13px;
+  background: var(--surface-sub); border: 0.5px solid var(--border);
+}
+.row { display: flex; gap: 6px; align-items: center; }
+.inp, .ta {
+  width: 100%; border-radius: 10px; border: 0.5px solid var(--border);
+  background: var(--surface); color: var(--ink); font: 400 12px/1.5 inherit; outline: none;
+}
+.inp { height: 30px; padding: 0 10px; }
+.ta { min-height: 62px; padding: 7px 10px; resize: vertical; }
+.foot { font-size: 11px; color: var(--subtle); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+(() => {
+  const STATE = {
+    data: null,
+    canAttach: false,
+    canSend: false,
+    editMode: false,
+    selectedId: '',
+    adding: false,
+    toast: null,
+    toastTimer: null,
+  };
+
+  let rpcId = 1;
+  const pending = new Map();
+
+  function rpcRequest(method, params) {
+    const id = rpcId++;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error('timeout'));
+      }, 10000);
+      pending.set(id, { resolve, reject, timer });
+      window.parent.postMessage({ jsonrpc: '2.0', id, method, params }, '*');
+    });
+  }
+
+  function rpcNotify(method, params) {
+    window.parent.postMessage({ jsonrpc: '2.0', method, ...(params ? { params } : {}) }, '*');
+  }
+
+  function applyHostContext(ctx) {
+    if (!ctx) return;
+    if (ctx.theme) {
+      document.documentElement.setAttribute('data-theme', ctx.theme === 'dark' ? 'dark' : 'light');
+    }
+    const vars = ctx.styles && ctx.styles.variables;
+    if (vars && typeof vars === 'object') {
+      for (const [k, v] of Object.entries(vars)) {
+        if (v !== undefined) document.documentElement.style.setProperty(k, v);
+      }
+    }
+  }
+
+  window.addEventListener('message', (ev) => {
+    const msg = ev.data;
+    if (!msg || typeof msg !== 'object' || msg.jsonrpc !== '2.0') return;
+    if (msg.method === 'ping' && msg.id !== undefined) {
+      window.parent.postMessage({ jsonrpc: '2.0', id: msg.id, result: {} }, '*');
+      return;
+    }
+    if (msg.id !== undefined && pending.has(msg.id)) {
+      const p = pending.get(msg.id);
+      pending.delete(msg.id);
+      clearTimeout(p.timer);
+      if (msg.error) p.reject(new Error(msg.error.message || 'rpc error'));
+      else p.resolve(msg.result);
+      return;
+    }
+    if (msg.method === 'ui/notifications/tool-result' && msg.params?.structuredContent) {
+      STATE.data = msg.params.structuredContent;
+      render();
+    } else if (msg.method === 'ui/notifications/host-context-changed') {
+      applyHostContext(msg.params);
+    }
+  });
+
+  function showToast(text, kind = 'ok') {
+    STATE.toast = { text, kind };
+    if (STATE.toastTimer) clearTimeout(STATE.toastTimer);
+    STATE.toastTimer = setTimeout(() => { STATE.toast = null; render(); }, kind === 'err' ? 3200 : 1800);
+    render();
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {}
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  async function callTool(name, args = {}) {
+    const res = await rpcRequest('tools/call', { name, arguments: args });
+    if (res?.isError) throw new Error(res?.content?.[0]?.text || 'tool error');
+    if (res?.structuredContent) {
+      STATE.data = res.structuredContent;
+      render();
+    }
+    return res;
+  }
+
+  async function dispatchPrompt(prompt, mode) {
+    if (mode === 'send' && STATE.canSend) {
+      try {
+        await rpcRequest('ui/message', { role: 'user', content: [{ type: 'text', text: prompt }] });
+        showToast('已发送到当前对话');
+        return;
+      } catch {}
+    }
+    if (mode === 'fill' && STATE.canAttach) {
+      try {
+        await rpcRequest('ui/update-model-context', { content: [{ type: 'text', text: prompt }] });
+        showToast('已附着到下一条消息（直接补充或回车发送）');
+        return;
+      } catch {}
+    }
+    await copyText(prompt);
+    showToast('已复制到剪贴板，粘贴即可使用');
+  }
+
+  function esc(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function dotFor(cat, idx) {
+    const c = String(cat || '');
+    if (/验收|测试|复核|挑刺/.test(c)) return 'var(--ink2)';
+    if (/协作|方案|交接/.test(c)) return 'var(--ink3)';
+    return ['var(--ink1)', 'var(--ink2)', 'var(--ink3)', 'var(--ink4)'][idx % 4];
+  }
+
+  function render() {
+    const root = document.getElementById('app');
+    if (!root) return;
+    const d = STATE.data;
+    if (!d) {
+      root.innerHTML = '<div class="card">正在连接共享词条库…</div>';
+      return;
+    }
+    const items = d.presets?.items || [];
+    const options = d.suggestion?.options || [];
+    const selected = items.find((it) => it.id === STATE.selectedId) || null;
+    const fillLabel = STATE.canAttach ? '填入附着' : '复制';
+
+    root.innerHTML = `
+      <div class="head">
+        <div class="brand">
+          <div class="brand-dot">✦</div>
+          <h1>快捷续行 · Prompt Dock</h1>
+        </div>
+        <div class="head-actions">
+          <button class="pill-btn" data-act="refresh">↻ 刷新</button>
+          <button class="pill-btn ${STATE.editMode ? 'primary' : ''}" data-act="toggle-edit">${STATE.editMode ? '完成整理' : '··· 整理'}</button>
+        </div>
+      </div>
+
+      ${STATE.toast ? `<div class="toast ${STATE.toast.kind === 'err' ? 'err' : ''}">${esc(STATE.toast.text)}</div>` : ''}
+
+      <section class="card">
+        <div class="sec-head">
+          <span class="sec-title">✦ 猜你想说（M1 分支）</span>
+          <span style="font-size:11px;color:var(--subtle)">${options.length ? '点卡片安全' + fillLabel : '暂无最近对话'}</span>
+        </div>
+        <div class="m1-list">
+          ${options.length === 0
+            ? '<div style="font-size:12px;color:var(--subtle);padding:4px 2px">对话产生回复后点右上角「刷新」即可生成上下文分支建议。</div>'
+            : options.map((o, idx) => `
+              <div class="m1-item" style="--dot:${dotFor(o.tag, idx)}" data-pick-opt="${idx}">
+                <div class="m1-row">
+                  <span class="m1-title">${idx + 1}. ${esc(o.title)}</span>
+                  <span class="m1-acts">
+                    <button class="mini-tag" type="button" data-opt-act="fill" data-opt-idx="${idx}">${fillLabel}</button>
+                    ${STATE.canSend ? `<button class="mini-tag" type="button" data-opt-act="send" data-opt-idx="${idx}">直发 ↗</button>` : ''}
+                  </span>
+                </div>
+                <div class="m1-prompt">${esc(o.prompt)}</div>
+              </div>
+            `).join('')}
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="sec-head">
+          <span class="sec-title">常用词条（跨 DSH / cc-haha / Codex 实时同步）</span>
+          <button class="pill-btn" data-act="toggle-add">${STATE.adding ? '收起' : '+ 加上'}</button>
+        </div>
+
+        ${STATE.adding ? `
+          <form class="form-box" id="addForm">
+            <div class="row">
+              <input class="inp" id="addLabel" placeholder="新词条名字，如：换个思路" />
+              <button class="pill-btn primary" type="submit">保存</button>
+            </div>
+            <input class="inp" id="addPrompt" placeholder="实际要填入的完整内容（留空按名字）" />
+          </form>
+        ` : ''}
+
+        <div class="d1-wall">
+          ${items.map((it, idx) => `
+            <button type="button" class="d1-chip ${STATE.editMode && STATE.selectedId === it.id ? 'editing' : ''}"
+              style="--dot:${dotFor(it.category, idx)}"
+              data-preset-id="${esc(it.id)}"
+              title="${esc(it.prompt)}">
+              <span class="d1-dot"></span>
+              <span>${esc(it.label)}</span>
+              ${it.action === 'send' ? '<span style="opacity:.6">↗</span>' : ''}
+            </button>
+          `).join('')}
+        </div>
+
+        ${STATE.editMode && selected ? `
+          <form class="form-box" id="editForm">
+            <div class="row">
+              <input class="inp" id="editLabel" value="${esc(selected.label)}" />
+              <button type="button" class="pill-btn" data-act="del-selected" style="color:var(--err)">删除</button>
+              <button type="submit" class="pill-btn primary">保存修改</button>
+            </div>
+            <textarea class="ta" id="editPrompt">${esc(selected.prompt)}</textarea>
+          </form>
+        ` : ''}
+      </section>
+
+      <div class="foot">
+        <span>共享目录：${esc(d.dataDir || '')}</span>
+        <span>${STATE.canAttach ? '侧边栏模式：支持附着填入与直发' : '全局模式：点击自动复制'}</span>
+      </div>
+    `;
+
+    root.querySelector('[data-act="refresh"]')?.addEventListener('click', async () => {
+      try { await callTool('app_get_state'); showToast('已刷新'); } catch { showToast('刷新失败', 'err'); }
+    });
+    root.querySelector('[data-act="toggle-edit"]')?.addEventListener('click', () => {
+      STATE.editMode = !STATE.editMode;
+      STATE.selectedId = '';
+      render();
+    });
+    root.querySelector('[data-act="toggle-add"]')?.addEventListener('click', () => {
+      STATE.adding = !STATE.adding;
+      render();
+    });
+
+    root.querySelectorAll('[data-opt-act]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const opt = options[Number(btn.getAttribute('data-opt-idx'))];
+        if (opt) void dispatchPrompt(opt.prompt, btn.getAttribute('data-opt-act'));
+      });
+    });
+    root.querySelectorAll('[data-pick-opt]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const opt = options[Number(card.getAttribute('data-pick-opt'))];
+        if (opt) void dispatchPrompt(opt.prompt, 'fill');
+      });
+    });
+
+    root.querySelectorAll('[data-preset-id]').forEach((chip) => {
+      chip.addEventListener('click', (e) => {
+        const id = chip.getAttribute('data-preset-id');
+        const item = items.find((p) => p.id === id);
+        if (!item) return;
+        if (STATE.editMode) {
+          STATE.selectedId = STATE.selectedId === id ? '' : id;
+          render();
+          return;
+        }
+        const mode = (e.ctrlKey || e.metaKey || item.action === 'send') && !e.shiftKey ? 'send' : 'fill';
+        void dispatchPrompt(item.prompt, mode);
+      });
+    });
+
+    const addForm = root.querySelector('#addForm');
+    if (addForm) {
+      addForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const lbl = root.querySelector('#addLabel').value.trim();
+        const pr = root.querySelector('#addPrompt').value.trim();
+        const finalPrompt = pr || lbl;
+        if (!finalPrompt) return;
+        const created = { id: `preset-${Date.now().toString(36)}`, label: (lbl || finalPrompt).slice(0, 48), prompt: finalPrompt, action: 'fill', category: '常用' };
+        try {
+          await callTool('app_save_presets', { items: [created, ...items] });
+          STATE.adding = false;
+          showToast('已同步保存到跨端词条库');
+        } catch {
+          showToast('保存失败，请重试', 'err');
+        }
+      });
+    }
+
+    const editForm = root.querySelector('#editForm');
+    if (editForm && selected) {
+      root.querySelector('[data-act="del-selected"]')?.addEventListener('click', async () => {
+        try {
+          await callTool('app_save_presets', { items: items.filter((p) => p.id !== selected.id) });
+          STATE.selectedId = '';
+          showToast('已删除并同步');
+        } catch {
+          showToast('删除失败', 'err');
+        }
+      });
+      editForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nextLabel = root.querySelector('#editLabel').value.trim();
+        const nextPrompt = root.querySelector('#editPrompt').value.trim();
+        if (!nextPrompt && !nextLabel) return;
+        const next = items.map((p) => (
+          p.id === selected.id ? { ...p, label: (nextLabel || nextPrompt).slice(0, 48), prompt: nextPrompt || nextLabel } : p
+        ));
+        try {
+          await callTool('app_save_presets', { items: next });
+          STATE.selectedId = '';
+          showToast('已保存并跨端同步');
+        } catch {
+          showToast('保存失败', 'err');
+        }
+      });
+    }
+  }
+
+  async function init() {
+    if (window.matchMedia?.('(prefers-color-scheme: dark)')?.matches) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+    render();
+    try {
+      const res = await rpcRequest('ui/initialize', {
+        appCapabilities: {},
+        appInfo: { name: 'agy-prompt-dock', version: '0.1.0' },
+        protocolVersion: '2025-11-21',
+      });
+      applyHostContext(res?.hostContext);
+      STATE.canAttach = Boolean(res?.hostCapabilities?.updateModelContext);
+      STATE.canSend = Boolean(res?.hostCapabilities?.message);
+      rpcNotify('ui/notifications/initialized');
+      if (!STATE.data) {
+        await callTool('app_get_state');
+      } else {
+        render();
+      }
+    } catch {
+      showToast('未检测到 Antigravity MCP 宿主环境', 'err');
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

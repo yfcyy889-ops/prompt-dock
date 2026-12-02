@@ -1,0 +1,11 @@
+{
+  "name": "agy-prompt-dock",
+  "displayName": "快捷续行 (Prompt Dock)",
+  "description": "跨端共享「常用词条」与 M1「猜你想说」侧边伴侣面板：与 DSH、cc-haha、Codex 实时共用 ~/.prompt-dock/presets.json，一键将词条附着到下一条消息、直发或复制，支持无后台气泡式即改即存。",
+  "version": "0.1.0",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开快捷续行侧边面板，查看我的跨端常用词条和猜你想说建议",
+    "把一条新的常用词条保存到跨端共享库"
+  ]
+}
