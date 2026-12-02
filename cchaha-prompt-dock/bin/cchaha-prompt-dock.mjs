@@ -49,7 +49,7 @@ for (let i = 0; i < args.length; i += 1) {
       '',
       'Usage: node bin/cchaha-prompt-dock.mjs [--app <path-to-Claude-Code-Haha.exe>] [--data-dir <dir>] [--gui] [-- <cc-haha-args>]',
       '',
-      'Shares presets & settings with DSH, Antigravity, and Codex in %USERPROFILE%\\.prompt-dock (or PROMPT_DOCK_DIR).',
+      'Shares presets & settings with DSH and Codex in %USERPROFILE%\\.prompt-dock (or PROMPT_DOCK_DIR).',
     ].join('\n'));
     process.exit(0);
   } else if (a === '--') {

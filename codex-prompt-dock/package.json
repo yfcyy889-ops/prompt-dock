@@ -3,16 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Official-compliant Prompt Dock bridge for OpenAI Codex (MCP Server + non-destructive prompts/skill sync + loopback M1/D1 companion, sharing ~/.prompt-dock).",
+  "description": "Zero-modification Prompt Dock suite for OpenAI Codex (Desktop in-composer M1+D1 dock + MCP Server + non-destructive prompts/skill sync + loopback companion, sharing ~/.prompt-dock).",
   "bin": {
     "codex-prompt-dock": "./bin/codex-prompt-dock.mjs"
   },
   "exports": {
     ".": "./lib/sync-codex.mjs",
+    "./desktop": "./lib/desktop-bridge.mjs",
     "./mcp": "./mcp/server.mjs",
     "./companion": "./lib/companion.mjs"
   },
   "scripts": {
+    "desktop": "node ./bin/codex-prompt-dock.mjs desktop",
     "sync": "node ./bin/codex-prompt-dock.mjs sync",
     "mcp": "node ./mcp/server.mjs",
     "companion": "node ./bin/codex-prompt-dock.mjs companion",

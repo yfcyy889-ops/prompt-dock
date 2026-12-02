@@ -115,6 +115,33 @@ powershell -ExecutionPolicy Bypass -File scripts\create-desktop-shortcuts.ps1 -T
 
 ---
 
+## 快捷键与手势速查
+
+| 操作 | 效果 |
+| :--- | :--- |
+| `Tab`（空框时） | 将框内灰字首推建议实体化填入输入框 |
+| `Alt + ]` / `Alt + [` | 切换框内灰字候选建议 |
+| `Alt + 1~4` | 快速填入上方第 1~4 条「猜你想说」书签 |
+| `Esc` | 临时隐藏本轮框内灰字 |
+| 单击书签 / 词条 | **安全填入**输入框（默认不误发） |
+| `Ctrl + 单击`（macOS 为 `Cmd + 单击`） | 填入并**立即发送** |
+| `Shift + 单击` | 强制仅填入（即使该条设为默认直发） |
+| 右键任意词条 / 点击 `···` | 打开圆角气泡纸单即改即存（三端实时同步） |
+| 点击右上 / 右下 `⌄` | 原地右对齐折成小耳（`✦ 猜你想说 ⌃` / `✦ 常用词条 ⌃`） |
+
+---
+
+## 常见问题（FAQ）
+
+- **双击 `cc-haha 快捷续行` 提示已在运行？**
+  `cc-haha` 为单实例 Electron 应用，请先从右下角系统托盘右键完全退出原版 `cc-haha`，再通过快捷方式或命令行启动。
+- **Codex Desktop 已经装了 `CodexDreamSkin` 会打架吗？**
+  不会。先开 `CodexDreamSkin`（默认监听 `127.0.0.1:9335`），再点 `Codex 快捷续行`，会自动通过环回 WebSocket 附着进独立隔离世界，无需重启、互不覆盖样式。
+- **支持 macOS / Linux 吗？**
+  `core/`、DSH 远程安装、`cchaha-prompt-dock` 与 `codex-prompt-dock` 核心 Node 脚本均为跨平台零依赖 ESM；`scripts/*.ps1` 为 Windows 便捷安装/快捷方式脚本，macOS/Linux 直接用 `node ...` 命令即可运行。
+
+---
+
 ## 自动化测试
 
 全仓零第三方依赖，仅需 Node.js 20+：

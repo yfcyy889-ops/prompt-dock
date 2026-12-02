@@ -12,18 +12,14 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$rootDir = Split-Path -Parent $scriptDir
-$srcDir = Join-Path $rootDir 'agy-prompt-dock'
+$srcDir = $scriptDir
 $pluginsRoot = Join-Path $HOME '.gemini\config\plugins'
 $dstDir = Join-Path $pluginsRoot 'agy-prompt-dock'
 
+Write-Warning '[prompt-dock] agy-prompt-dock is frozen/archived (Antigravity currently lacks official composer UI slots).'
+
 if (-not (Test-Path (Join-Path $srcDir 'plugin.json'))) {
   throw "Plugin source not found: $srcDir"
-}
-
-& node (Join-Path $scriptDir 'sync-core.mjs') --check
-if ($LASTEXITCODE -ne 0) {
-  throw 'core/ is out of sync. Run node scripts/sync-core.mjs first.'
 }
 
 if ($Uninstall) {

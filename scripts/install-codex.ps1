@@ -37,6 +37,9 @@ if (-not $DryRun) {
 }
 
 Write-Host ''
+Write-Host '[prompt-dock] To launch/attach Codex Desktop with the in-composer M1+D1 dock:'
+Write-Host "  node `"$cliScript`" desktop"
+Write-Host ''
 Write-Host '[prompt-dock] To register the stdio MCP server in Codex, run:'
 Write-Host "  codex mcp add prompt-dock -- node `"$mcpScript`""
 Write-Host ''

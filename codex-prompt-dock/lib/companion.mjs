@@ -140,7 +140,7 @@ body { margin: 0; padding: 18px 16px 36px; background: var(--bg); color: var(--i
         </div>
       </section>
       <section class="card">
-        <div class="sec"><span>D1 · 跨端常用词条（与 DSH / cc-haha / Antigravity 同步）</span></div>
+        <div class="sec"><span>D1 · 跨端常用词条（与 DSH / cc-haha 实时同步）</span></div>
         <div class="d1-wall">
           \${items.map((it, i) => \`
             <button type="button" class="d1-chip" style="--dot:\${dots[i % 4]}" data-copy="\${esc(it.prompt)}" title="\${esc(it.prompt)}">
