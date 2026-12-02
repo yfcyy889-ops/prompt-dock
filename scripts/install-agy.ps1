@@ -45,7 +45,10 @@ if ($Uninstall) {
 
 Write-Host "[prompt-dock] Source : $srcDir"
 Write-Host "[prompt-dock] Target : $dstDir"
-Write-Host "[prompt-dock] Mode   : $(if ($Link) { 'Junction (live link)' } else { 'Copy' })"
+Write-Host "[prompt-dock] Mode   : $(if ($Link) { 'Junction (warning: Antigravity skips Windows ReparsePoint junctions)' } else { 'Copy (recommended)' })"
+if ($Link) {
+  Write-Warning 'Antigravity skips Windows Directory Junctions during plugin discovery. Re-run without -Link if the plugin does not appear.'
+}
 if ($DryRun) { Write-Host '[prompt-dock] DryRun enabled.'; exit 0 }
 
 New-Item -ItemType Directory -Force -Path $pluginsRoot | Out-Null

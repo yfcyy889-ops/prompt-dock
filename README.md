@@ -64,9 +64,10 @@ node cchaha-prompt-dock/bin/cchaha-prompt-dock.mjs
 
 ### 3. Antigravity（反重力）
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\install-agy.ps1 -Link
+powershell -ExecutionPolicy Bypass -File scripts\install-agy.ps1
 ```
-重载 Antigravity 后，在右侧边栏 `+` 菜单或左侧栏打开 **快捷续行 (Prompt Dock)**。
+（注意：Windows 上请使用默认真实目录拷贝安装，勿用 Junction 软链，否则 Antigravity 插件扫描器会跳过重解析点。）
+重载 Antigravity 后，在右侧边栏 `+` 菜单或左侧 `Plugins` 栏打开 **快捷续行 (Prompt Dock)**。
 
 ### 4. Codex (Desktop / CLI)
 ```powershell
