@@ -5,7 +5,7 @@
 (() => {
   if (globalThis.__codexPromptDockMounted) return;
   if (typeof window !== 'undefined' && window.self !== window.top) return;
-  if (typeof location !== 'undefined' && location.href === 'about:blank') return;
+  if (typeof location !== 'undefined' && (location.href === 'about:blank' || (location.protocol && !/^(app|http|https|file):$/i.test(location.protocol)))) return;
   globalThis.__codexPromptDockMounted = true;
 
   const INITIAL_STATE = /*INITIAL_STATE*/ null;
@@ -300,6 +300,15 @@
           cancelable: true,
         });
         input.dispatchEvent(enterEv);
+        setTimeout(() => {
+          if (readInputValue(input).trim() === '') return;
+          const sendBtn = mountedPanel?.querySelector(
+            'button[data-testid*="send"]:not([disabled]), button[aria-label*="发送"]:not([disabled]), button[aria-label*="Send"]:not([disabled]), button[aria-label*="运行"]:not([disabled]), button[type="submit"]:not([disabled])',
+          );
+          if (sendBtn && !sendBtn.closest(`[${TOP_ATTR}="1"], [${BOTTOM_ATTR}="1"]`)) {
+            sendBtn.click();
+          }
+        }, 80);
       }, 35);
     }
     renderGhostAndWhisper();
@@ -314,7 +323,7 @@
     if (!threadRoot) return null;
 
     const users = [...threadRoot.querySelectorAll('[data-message-author-role="user"], [data-local-conversation-user-anchor]')];
-    const assistants = [...threadRoot.querySelectorAll('[data-local-conversation-final-assistant], [data-message-author-role="assistant"], [class*="_markdown"]')];
+    const assistants = [...threadRoot.querySelectorAll('[data-local-conversation-final-assistant], [data-message-author-role="assistant"], [class*="markdown" i]')];
 
     const lastUserText = users.length > 0 ? (users[users.length - 1].innerText || users[users.length - 1].textContent || '').trim() : '';
     const lastAssistantText = assistants.length > 0 ? (assistants[assistants.length - 1].innerText || assistants[assistants.length - 1].textContent || '').trim() : '';

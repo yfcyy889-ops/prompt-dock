@@ -89,7 +89,7 @@ function classifyContext(assistantText, lastUserText, turnEndReason) {
   const reason = String(turnEndReason || '').toLowerCase();
 
   if (reason.includes('max') || reason.includes('length')) return 'truncated';
-  if (reason.includes('error') || reason.includes('fail') || /(?:报错|错误|异常|failed|exception|traceback|exit code [1-9])/i.test(assistantText || '')) {
+  if (reason.includes('error') || reason.includes('fail') || /(?:报错|错误|异常|失败|崩溃|超时|卡住|failed|exception|traceback|timeout|crash|exit code [1-9])/i.test(assistantText || '')) {
     return 'error';
   }
   if (/(?:方案|设计|架构|对比|选哪|是否|确认|plan|proposal|trade-?off|which option|\?|？)/i.test((assistantText || '').slice(-500))) {

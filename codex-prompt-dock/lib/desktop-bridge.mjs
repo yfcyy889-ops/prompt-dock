@@ -247,7 +247,9 @@ function createCdpPageController(cdp, bridge, log) {
       const key = ev.sessionId || '__direct__';
       if (ev.method === 'Target.attachedToTarget') {
         const { sessionId, targetInfo, waitingForDebugger } = ev.params || {};
-        if (targetInfo?.type === 'page' && sessionId) {
+        const url = String(targetInfo?.url || '');
+        const isCodexPage = targetInfo?.type === 'page' && (!url || url === 'about:blank' || url.startsWith('app://'));
+        if (isCodexPage && sessionId) {
           await setupPage(sessionId, Boolean(waitingForDebugger));
         } else if (waitingForDebugger && sessionId) {
           await cdp.send('Runtime.runIfWaitingForDebugger', {}, sessionId).catch(() => {});

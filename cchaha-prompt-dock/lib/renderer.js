@@ -269,6 +269,15 @@
           cancelable: true,
         });
         input.dispatchEvent(enterEv);
+        setTimeout(() => {
+          if (readInputValue(input).trim() === '') return;
+          const sendBtn = mountedPanel?.querySelector(
+            'button[aria-label="运行"]:not([disabled]), button[aria-label*="发送"]:not([disabled]), button[aria-label*="Send"]:not([disabled]), button:has(svg[data-icon="send"]):not([disabled])',
+          );
+          if (sendBtn && !sendBtn.closest(`[${TOP_ATTR}="1"], [${BOTTOM_ATTR}="1"]`)) {
+            sendBtn.click();
+          }
+        }, 80);
       }, 30);
     }
     renderGhostAndWhisper();

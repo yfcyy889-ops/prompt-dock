@@ -186,7 +186,7 @@ body {
   window.addEventListener('message', (ev) => {
     const msg = ev.data;
     if (!msg || typeof msg !== 'object' || msg.jsonrpc !== '2.0') return;
-    if (msg.method === 'ping' && msg.id !== undefined) {
+    if ((msg.method === 'ping' || msg.method === 'ui/resource-teardown') && msg.id !== undefined) {
       window.parent.postMessage({ jsonrpc: '2.0', id: msg.id, result: {} }, '*');
       return;
     }
@@ -468,7 +468,7 @@ body {
       const res = await rpcRequest('ui/initialize', {
         appCapabilities: {},
         appInfo: { name: 'agy-prompt-dock', version: '0.1.0' },
-        protocolVersion: '2025-11-21',
+        protocolVersion: '2026-01-26',
       });
       applyHostContext(res?.hostContext);
       STATE.canAttach = Boolean(res?.hostCapabilities?.updateModelContext);
