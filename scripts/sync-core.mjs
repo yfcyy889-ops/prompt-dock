@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Syncs single-source platform-agnostic core modules from prompt-dock/core/
- * into dsh-prompt-dock/lib/core/ so the DSH package stays 100% self-contained
- * under both `link:` and `file:` / tarball installs.
+ * into each active platform package's lib/core/ so every package stays 100%
+ * self-contained with zero third-party dependencies.
  */
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
@@ -15,7 +15,6 @@ const srcCoreDir = join(rootDir, 'core');
 const TARGET_PACKAGES = [
   'dsh-prompt-dock',
   'cchaha-prompt-dock',
-  'agy-prompt-dock',
   'codex-prompt-dock',
 ];
 

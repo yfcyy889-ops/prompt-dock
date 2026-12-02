@@ -3,15 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Cross-platform Prompt Dock monorepo for DSH, cc-haha, Antigravity, and Codex sharing ~/.prompt-dock.",
+  "description": "Cross-platform Prompt Dock monorepo (M1 peeking suggestion tabs + ghost text + D1 shared preset dock) for DeepSeek Harness, cc-haha, and OpenAI Codex.",
   "scripts": {
     "sync:core": "node ./scripts/sync-core.mjs",
     "check:core": "node ./scripts/sync-core.mjs --check",
     "test:dsh": "node --test ./dsh-prompt-dock/tests/test_prompt_dock.mjs",
     "test:cchaha": "node --test ./cchaha-prompt-dock/tests/test_cchaha_prompt_dock.mjs",
-    "test:agy": "node --test ./agy-prompt-dock/tests/test_agy_prompt_dock.mjs",
     "test:codex": "node --test ./codex-prompt-dock/tests/test_codex_prompt_dock.mjs",
-    "test": "node ./scripts/sync-core.mjs --check && node --test ./dsh-prompt-dock/tests/test_prompt_dock.mjs ./cchaha-prompt-dock/tests/test_cchaha_prompt_dock.mjs ./agy-prompt-dock/tests/test_agy_prompt_dock.mjs ./codex-prompt-dock/tests/test_codex_prompt_dock.mjs"
+    "test": "node ./scripts/sync-core.mjs --check && node --test ./dsh-prompt-dock/tests/test_prompt_dock.mjs ./cchaha-prompt-dock/tests/test_cchaha_prompt_dock.mjs ./codex-prompt-dock/tests/test_codex_prompt_dock.mjs"
   },
   "engines": {
     "node": ">=20.0.0"
