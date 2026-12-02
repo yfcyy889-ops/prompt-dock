@@ -443,7 +443,7 @@ html.electron-dark, html.dark, :root[data-codex-pdock-dark="1"] {
   z-index: 1;
   width: 100%;
   padding: 0 14px;
-  margin: 0 auto -11px;
+  margin: 0 auto -10px;
   font-family: inherit;
 }
 .cxpd-m1-rail {
@@ -471,7 +471,7 @@ html.electron-dark, html.dark, :root[data-codex-pdock-dark="1"] {
   align-items: center;
   gap: 4.5px;
   max-width: 196px;
-  padding: 5.5px 10px 14px;
+  padding: 5.5px 10px 16px;
   border-radius: 10px 10px 0 0;
   border: 0.5px solid var(--cxpd-bd2);
   border-bottom: none;
@@ -532,7 +532,7 @@ html.electron-dark, html.dark, :root[data-codex-pdock-dark="1"] {
 .cxpd-m1-tab:hover .cxpd-m1-badge { max-width: 46px; padding: 1px 6px; opacity: 1; }
 .cxpd-m1-util {
   margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 2px;
-  padding: 3px 4px 13px; border-radius: 9px 9px 0 0;
+  padding: 3px 4px 15px; border-radius: 9px 9px 0 0;
   border: 0.5px solid var(--cxpd-bd); border-bottom: none;
   background: var(--cxpd-s1); backdrop-filter: blur(14px);
   transform: translateY(2px);
@@ -631,9 +631,10 @@ html.electron-dark, html.dark, :root[data-codex-pdock-dark="1"] {
   font: 500 10px/15px ui-monospace, Consolas, monospace;
 }
 [${WHISPER_ATTR}="1"] {
-  position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%);
+  position: absolute; bottom: calc(100% + 34px); left: 50%; transform: translateX(-50%);
   max-width: min(460px, calc(100% - 24px)); padding: 6px 12px; border-radius: 12px;
   border: 0.5px solid var(--cxpd-bd2); background: var(--cxpd-s0);
+  backdrop-filter: blur(18px);
   box-shadow: var(--cxpd-shadow); color: var(--cxpd-t1);
   font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   pointer-events: none; z-index: 25;

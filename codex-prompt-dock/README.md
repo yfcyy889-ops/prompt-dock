@@ -27,3 +27,5 @@ Zero-modification Prompt Dock suite for **OpenAI Codex** (Desktop & CLI), sharin
 4. **Loopback M1+D1 Companion UI (`companion`)**:
    - Bound strictly to `127.0.0.1` with a per-launch random session token (`403 Forbidden` without token) and Host-header check.
    - Reads latest non-secret Codex session text (skipping `guardian_review` internal threads) to offer a symmetric 2×2 M1 card grid and D1 shared preset chips.
+
+   ![Codex Companion 2×2 Workbench](../docs/assets/codex-companion-2x2.png)

@@ -392,7 +392,7 @@
   z-index: 1;
   width: 100%;
   padding: 0 16px;
-  margin: 0 auto -11px;
+  margin: 0 auto -10px;
   font-family: inherit;
 }
 .ccpd-m1-rail {
@@ -420,7 +420,7 @@
   align-items: center;
   gap: 4.5px;
   max-width: 196px;
-  padding: 5.5px 10px 14px;
+  padding: 5.5px 10px 16px;
   border-radius: 10px 10px 0 0;
   border: 0.5px solid var(--cc-bd2, rgba(128,134,145,0.22));
   border-bottom: none;
@@ -481,7 +481,7 @@
 .ccpd-m1-tab:hover .ccpd-m1-badge { max-width: 46px; padding: 1px 6px; opacity: 1; }
 .ccpd-m1-util {
   margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 2px;
-  padding: 3px 4px 13px; border-radius: 9px 9px 0 0;
+  padding: 3px 4px 15px; border-radius: 9px 9px 0 0;
   border: 0.5px solid var(--cc-bd, rgba(128,134,145,0.18)); border-bottom: none;
   background: color-mix(in srgb, var(--cc-s0, #ffffff) 86%, var(--cc-s1, #f3f4f6));
   transform: translateY(2px);
@@ -580,9 +580,10 @@
   font: 500 10px/15px ui-monospace, Consolas, monospace;
 }
 [${WHISPER_ATTR}="1"] {
-  position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%);
+  position: absolute; bottom: calc(100% + 34px); left: 50%; transform: translateX(-50%);
   max-width: min(460px, calc(100% - 24px)); padding: 6px 12px; border-radius: 12px;
   border: 0.5px solid var(--cc-bd2, rgba(128,134,145,0.24)); background: var(--cc-s0, #ffffff);
+  backdrop-filter: blur(18px);
   box-shadow: 0 8px 24px rgba(15,23,42,0.14); color: var(--cc-t1, #111318);
   font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   pointer-events: none; z-index: 25;

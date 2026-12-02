@@ -8,6 +8,24 @@
 
 ---
 
+## 效果预览
+
+### 完整交互演示（M1 书签 · 框内灰字 `Tab` · D1 词条 · 草稿微提示 · 气泡纸单 · 折叠小耳 · 暗色主题）
+
+![Prompt Dock 交互演示](./docs/assets/demo-interaction.gif)
+
+### 浅色 / 深色双主题对比
+
+![Prompt Dock 浅色与深色模式对比](./docs/assets/hero-light-dark.png)
+
+### Codex 本地伴侣工作台（`127.0.0.1` 令牌保护 · 2×2 卡片）
+
+<p align="center">
+  <img src="./docs/assets/codex-companion-2x2.png" alt="Codex Companion 2×2 本地伴侣工作台" width="760" />
+</p>
+
+---
+
 ## 核心交互（四件套）
 
 1. **上方 M1 手账探头书签（「猜你想说」）**：根据上一轮回复实时生成 2–4 条上下文分支（推进 / 排障 / 验收 / 换方案），贴合输入框上沿轻盈探头，支持 `Alt+1~4` 快捷填入、原地右对齐折叠成小耳。
@@ -36,6 +54,8 @@ prompt-dock/
 ├── dsh-prompt-dock/              # DeepSeek Harness 官方插件（支持 #path:/dsh-prompt-dock 远程直装）
 ├── cchaha-prompt-dock/           # cc-haha 零修改无损管道启动器 + 隔离世界渲染器
 ├── codex-prompt-dock/            # Codex Desktop 零修改直挂引擎 + Stdio MCP + prompts/skill 同步 + 本地伴侣页
+├── docs/
+│   └── assets/                   # 脱敏高清预览图与交互演示 GIF
 ├── scripts/
 │   ├── sync-core.mjs             # 单源同步 core/ 到各活跃子包 lib/core/（支持 --check SHA-256 校验）
 │   ├── install-dsh.ps1           # DSH Desktop & Web 一键安装/卸载（-DryRun / -Link / -Uninstall）
