@@ -4,6 +4,7 @@
 // Codex Ghost Text + D1 Centered Adaptive Tactile Dock + Concentric Bubble Sheet).
 (() => {
   if (globalThis.__ccHahaPromptDockMounted) return;
+  if (typeof window !== 'undefined' && window.self !== window.top) return;
   if (typeof location !== 'undefined' && location.href === 'about:blank') return;
   globalThis.__ccHahaPromptDockMounted = true;
 

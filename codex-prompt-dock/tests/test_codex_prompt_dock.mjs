@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { PassThrough } from 'node:stream';
+import vm from 'node:vm';
 
 import { SharedPromptStore } from '../lib/core/storage.mjs';
 import {
@@ -13,6 +16,13 @@ import {
 } from '../lib/sync-codex.mjs';
 import { createCodexPromptDockMcp } from '../mcp/server.mjs';
 import { startCodexCompanionServer } from '../lib/companion.mjs';
+import { validateLoopbackWsUrl } from '../lib/cdp-ws.mjs';
+import {
+  createCodexDesktopBridge,
+  getCodexDesktopRendererSource,
+  launchCodexDesktopWithPromptDock,
+  parseCodexBridgeMessage,
+} from '../lib/desktop-bridge.mjs';
 
 function makeTempDir(prefix) {
   return mkdtempSync(join(tmpdir(), prefix));
@@ -181,5 +191,121 @@ test('codex session reader: skips guardian_review subagents and reads real task_
     assert.doesNotMatch(turn.lastAssistantText, /risk_level/);
   } finally {
     rmSync(codexHome, { recursive: true, force: true });
+  }
+});
+
+test('codex desktop bridge & cdp-ws: validates loopback WS URL, bridges store + sync, and runs renderer cleanly', async () => {
+  assert.equal(
+    validateLoopbackWsUrl('ws://127.0.0.1:9335/devtools/browser/abc', 9335),
+    'ws://127.0.0.1:9335/devtools/browser/abc',
+  );
+  assert.throws(() => validateLoopbackWsUrl('ws://192.168.1.5:9335/devtools/browser/abc', 9335), /non-loopback/);
+  assert.throws(() => validateLoopbackWsUrl('ws://127.0.0.1:9222/devtools/browser/abc', 9335), /port mismatch/);
+  assert.throws(() => validateLoopbackWsUrl('ws://127.0.0.1:9335/other', 9335), /unexpected/);
+
+  assert.equal(parseCodexBridgeMessage(JSON.stringify({ t: 'shell-exec' })), null);
+
+  const dataDir = makeTempDir('codex-desk-data-');
+  const codexHome = makeTempDir('codex-desk-home-');
+  try {
+    const bridge = createCodexDesktopBridge({ dataDir, codexHome });
+    const saved = bridge.handleMessage(JSON.stringify({
+      t: 'save-presets',
+      reqId: 'r1',
+      items: [{ id: 'desk-1', label: '桌面核查', prompt: '核查桌面注入状态', action: 'fill' }],
+    }));
+    assert.equal(saved.t, 'presets-saved');
+    assert.equal(saved.presets.items.length, 1);
+    assert.equal(existsSync(join(codexHome, 'prompts', 'pdock-desk-1.md')), true);
+
+    const sugg = bridge.handleMessage(JSON.stringify({
+      t: 'suggest',
+      reqId: 'r2',
+      lastAssistantText: '已完成修改，下一步建议：\n1. 跑全量单测\n2. 验证桌面端展示\n3. 推送分支',
+    }));
+    assert.equal(sugg.t, 'suggestion');
+    assert.ok(sugg.suggestion.options.length >= 3);
+
+    const src = getCodexDesktopRendererSource(bridge.buildStatePayload());
+    const sent = [];
+    const sandbox = {
+      console,
+      setTimeout,
+      clearTimeout,
+      Event: class Event { constructor(type) { this.type = type; } },
+      KeyboardEvent: class KeyboardEvent { constructor(type, init) { this.type = type; Object.assign(this, init); } },
+      __codexPromptDockSend: (payload) => sent.push(JSON.parse(payload)),
+      globalThis: {},
+    };
+    sandbox.globalThis = sandbox;
+    vm.runInNewContext(src, sandbox, { filename: 'codex-prompt-dock/lib/desktop-renderer.js' });
+    assert.equal(sandbox.__codexPromptDockMounted, true);
+    assert.equal(sandbox.__codexPromptDockInternal.state.presets.length, 1);
+    assert.ok(src.includes('data-codex-pdock-ghost-active'));
+    assert.ok(src.includes('cleanupPanelArtifacts'));
+  } finally {
+    rmSync(dataDir, { recursive: true, force: true });
+    rmSync(codexHome, { recursive: true, force: true });
+  }
+});
+
+test('launchCodexDesktopWithPromptDock: pipelines setupPage before awaiting so paused Electron targets never deadlock', async () => {
+  const dataDir = makeTempDir('codex-pipe-data-');
+  const profileDir = makeTempDir('codex-pipe-prof-');
+  try {
+    const appToHost = new PassThrough();
+    const hostToApp = new PassThrough();
+    const fakeChild = new EventEmitter();
+    fakeChild.stdio = [null, null, null, hostToApp, appToHost];
+    fakeChild.kill = () => fakeChild.emit('exit', 0);
+
+    const seen = [];
+    const held = [];
+    let rxBuf = Buffer.alloc(0);
+    const sendFrame = (obj) => appToHost.write(`${JSON.stringify(obj)}\0`);
+
+    hostToApp.on('data', (chunk) => {
+      rxBuf = Buffer.concat([rxBuf, chunk]);
+      for (let idx = rxBuf.indexOf(0); idx !== -1; idx = rxBuf.indexOf(0)) {
+        const msg = JSON.parse(rxBuf.subarray(0, idx).toString('utf8'));
+        rxBuf = rxBuf.subarray(idx + 1);
+        if (msg.method === 'Browser.getVersion') {
+          sendFrame({ id: msg.id, result: { userAgent: 'Codex/26.1123 Chrome/150.0' } });
+        } else if (msg.method === 'Target.setAutoAttach') {
+          sendFrame({ id: msg.id, result: {} });
+          sendFrame({
+            method: 'Target.attachedToTarget',
+            params: { sessionId: 'cx-paused', targetInfo: { type: 'page', url: 'app://-/index.html' }, waitingForDebugger: true },
+          });
+        } else if (msg.method === 'Target.getTargets') {
+          sendFrame({ id: msg.id, result: { targetInfos: [] } });
+        } else if (msg.sessionId === 'cx-paused') {
+          seen.push(msg.method);
+          if (msg.method === 'Runtime.runIfWaitingForDebugger') {
+            sendFrame({ id: msg.id, result: {} });
+            while (held.length > 0) sendFrame({ id: held.shift(), result: { identifier: '1' } });
+            setTimeout(() => fakeChild.emit('exit', 0), 20);
+          } else {
+            held.push(msg.id);
+          }
+        }
+      }
+    });
+
+    const result = await launchCodexDesktopWithPromptDock({
+      app: 'C:\\Fake\\Codex.exe',
+      dataDir,
+      userDataDir: profileDir,
+      log: () => {},
+      startTimeoutMs: 2000,
+      spawnImpl: () => fakeChild,
+    });
+    assert.equal(result.status, 'closed');
+    assert.ok(seen.includes('Page.enable'));
+    assert.ok(seen.includes('Page.addScriptToEvaluateOnNewDocument'));
+    assert.ok(seen.includes('Runtime.runIfWaitingForDebugger'));
+  } finally {
+    rmSync(dataDir, { recursive: true, force: true });
+    rmSync(profileDir, { recursive: true, force: true });
   }
 });

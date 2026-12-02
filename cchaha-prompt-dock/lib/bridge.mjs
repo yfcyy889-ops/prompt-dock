@@ -240,7 +240,7 @@ export async function launchCcHahaWithPromptDock({
    * setup commands together before awaiting so we never deadlock on startup.
    */
   async function setupPage(sessionId, waitingForDebugger) {
-    const page = { sessionId, contextId: null };
+    const page = { sessionId, contextId: null, mainFrameId: null };
     pages.set(sessionId, page);
     const source = bridge.getRendererSource();
     const steps = [
@@ -278,13 +278,26 @@ export async function launchCcHahaWithPromptDock({
         if (sid) pages.delete(String(sid));
       } else if (ev.method === 'Runtime.executionContextCreated' && ev.sessionId) {
         const ctx = ev.params?.context;
-        if (ctx?.name === WORLD_NAME) {
-          const page = pages.get(ev.sessionId);
-          if (page) page.contextId = ctx.id;
+        const page = pages.get(ev.sessionId);
+        if (!page || !ctx) return;
+        const fid = ctx.auxData?.frameId || null;
+        if (ctx.auxData?.isDefault && fid && !page.mainFrameId && String(ctx.origin || '').startsWith('file://')) {
+          page.mainFrameId = fid;
+        }
+        if (ctx.name === WORLD_NAME) {
+          if (!page.mainFrameId && fid && !String(ctx.origin || '').startsWith('about:')) {
+            page.mainFrameId = fid;
+          }
+          if (!page.mainFrameId || !fid || fid === page.mainFrameId) {
+            page.contextId = ctx.id;
+          }
         }
       } else if (ev.method === 'Runtime.executionContextsCleared' && ev.sessionId) {
         const page = pages.get(ev.sessionId);
-        if (page) page.contextId = null;
+        if (page) {
+          page.contextId = null;
+          page.mainFrameId = null;
+        }
       } else if (ev.method === 'Runtime.bindingCalled' && ev.sessionId) {
         const { name, payload, executionContextId } = ev.params || {};
         if (name !== BINDING_NAME) return;
